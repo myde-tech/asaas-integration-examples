@@ -1,0 +1,24 @@
+{
+  "id": "evt_05b708f961d739ea7eba7e4db318f621&368604920",
+  "event": "PAYMENT_CREATED",
+  "dateCreated": "2026-10-10 00:01:12",
+  "payment": {
+    "object": "payment",
+    "id": "pay_080225913252",
+    "dateCreated": "2026-10-10",
+    "customer": "cus_000005219613",
+    "subscription": "sub_VXJBYgP2u0eO",
+    "value": 99.0,
+    "netValue": 96.03,
+    "description": "Plano Básico",
+    "billingType": "CREDIT_CARD",
+    "status": "PENDING",
+    "dueDate": "2026-10-10",
+    "originalDueDate": "2026-10-10",
+    "paymentDate": null,
+    "invoiceUrl": "https://sandbox.asaas.com/i/080225913252",
+    "bankSlipUrl": null,
+    "externalReference": "acc_demo",
+    "deleted": false
+  }
+}

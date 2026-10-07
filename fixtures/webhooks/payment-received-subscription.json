@@ -1,0 +1,20 @@
+{
+  "id": "evt_9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d&368699002",
+  "event": "PAYMENT_RECEIVED",
+  "dateCreated": "2026-11-11 08:00:03",
+  "payment": {
+    "object": "payment",
+    "id": "pay_080225913252",
+    "customer": "cus_000005219613",
+    "subscription": "sub_VXJBYgP2u0eO",
+    "value": 99.0,
+    "netValue": 96.03,
+    "billingType": "CREDIT_CARD",
+    "status": "RECEIVED",
+    "dueDate": "2026-10-10",
+    "paymentDate": "2026-10-10",
+    "creditDate": "2026-11-11",
+    "externalReference": "acc_demo",
+    "deleted": false
+  }
+}

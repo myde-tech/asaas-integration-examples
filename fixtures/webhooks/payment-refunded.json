@@ -1,0 +1,17 @@
+{
+  "id": "evt_ff00ee11dd22cc33bb44aa5599887766&369000001",
+  "event": "PAYMENT_REFUNDED",
+  "dateCreated": "2026-10-20 16:45:00",
+  "payment": {
+    "object": "payment",
+    "id": "pay_pix_000000000001",
+    "customer": "cus_000005219613",
+    "value": 49.9,
+    "billingType": "PIX",
+    "status": "REFUNDED",
+    "dueDate": "2026-10-08",
+    "paymentDate": "2026-10-07",
+    "externalReference": "00000000-0000-4000-8000-000000000001",
+    "deleted": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "evt_1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e&368777777",
+  "event": "PAYMENT_OVERDUE",
+  "dateCreated": "2026-11-11 01:00:00",
+  "payment": {
+    "object": "payment",
+    "id": "pay_119933771100",
+    "customer": "cus_000005219613",
+    "subscription": "sub_VXJBYgP2u0eO",
+    "value": 99.0,
+    "billingType": "CREDIT_CARD",
+    "status": "OVERDUE",
+    "dueDate": "2026-11-10",
+    "paymentDate": null,
+    "invoiceUrl": "https://sandbox.asaas.com/i/119933771100",
+    "externalReference": "acc_demo",
+    "deleted": false
+  }
+}

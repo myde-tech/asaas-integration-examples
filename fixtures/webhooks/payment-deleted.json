@@ -1,0 +1,16 @@
+{
+  "id": "evt_aa11bb22cc33dd44ee55ff6677889900&368900001",
+  "event": "PAYMENT_DELETED",
+  "dateCreated": "2026-10-09 10:00:00",
+  "payment": {
+    "object": "payment",
+    "id": "pay_pix_000000000002",
+    "customer": "cus_000005219613",
+    "value": 49.9,
+    "billingType": "PIX",
+    "status": "PENDING",
+    "dueDate": "2026-10-08",
+    "externalReference": "00000000-0000-4000-8000-000000000002",
+    "deleted": true
+  }
+}

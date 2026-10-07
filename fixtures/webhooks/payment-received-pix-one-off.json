@@ -1,0 +1,22 @@
+{
+  "id": "evt_d26e303b238e509335ac9ba210e51b0f&368800001",
+  "event": "PAYMENT_RECEIVED",
+  "dateCreated": "2026-10-07 14:32:10",
+  "payment": {
+    "object": "payment",
+    "id": "pay_pix_000000000001",
+    "customer": "cus_000005219613",
+    "subscription": null,
+    "value": 49.9,
+    "netValue": 49.9,
+    "description": "Pacote de 100 créditos",
+    "billingType": "PIX",
+    "status": "RECEIVED",
+    "dueDate": "2026-10-08",
+    "paymentDate": "2026-10-07",
+    "clientPaymentDate": "2026-10-07",
+    "invoiceUrl": "https://sandbox.asaas.com/i/pix000000000001",
+    "externalReference": "00000000-0000-4000-8000-000000000001",
+    "deleted": false
+  }
+}

@@ -1,0 +1,158 @@
+# Chamadas prontas para a API de exemplo (REST Client do VS Code / JetBrains HTTP).
+# Pré-requisitos: .env com a chave do SANDBOX do Asaas, docker compose up -d,
+# bun run db:migrate, bun dev.
+#
+# Cartões de teste do SANDBOX (docs.asaas.com → "Testando pagamento com cartão"):
+#   aprovado: 4444 4444 4444 4444, qualquer validade futura, CVV 123
+#   recusado: 5184 0197 4037 3151 (Master) ou 4916 5613 5824 0741 (Visa)
+# No sandbox nada é cobrado de verdade.
+
+@base = http://localhost:3010/api
+@account = acc_demo
+@webhookToken = troque-pelo-ASAAS_WEBHOOK_TOKEN
+
+### Catálogo de planos (estático, em src/billing/plans.ts)
+GET {{base}}/plans
+
+### 1. Dados de cobrança → customer no Asaas (cria ou atualiza)
+PUT {{base}}/customers/{{account}}
+content-type: application/json
+
+{
+  "name": "Empresa Exemplo Ltda",
+  "cpfCnpj": "24.971.563/0001-36",
+  "email": "financeiro@example.com",
+  "phone": "(11) 99999-0000",
+  "postalCode": "01310-100",
+  "address": "Av. Paulista",
+  "addressNumber": "1000",
+  "province": "Bela Vista"
+}
+
+### 2. Checkout: assinatura no cartão (plano "basico" tem 7 dias de teste)
+POST {{base}}/subscriptions/{{account}}
+content-type: application/json
+
+{
+  "planSlug": "basico",
+  "cycle": "MONTHLY",
+  "customer": {
+    "name": "Empresa Exemplo Ltda",
+    "cpfCnpj": "24971563000136",
+    "email": "financeiro@example.com",
+    "phone": "11999990000",
+    "postalCode": "01310100",
+    "address": "Av. Paulista",
+    "addressNumber": "1000",
+    "province": "Bela Vista"
+  },
+  "card": {
+    "holderName": "FULANO DE TAL",
+    "number": "4444444444444444",
+    "expiryMonth": "12",
+    "expiryYear": "2030",
+    "ccv": "123"
+  }
+}
+
+### Estado da assinatura (sem o token do cartão)
+GET {{base}}/subscriptions/{{account}}
+
+### O gate do produto: pode usar?
+GET {{base}}/subscriptions/{{account}}/access
+
+### Trocar de plano (preço novo vale também para a cobrança pendente)
+PUT {{base}}/subscriptions/{{account}}/plan
+content-type: application/json
+
+{ "planSlug": "pro", "cycle": "YEARLY" }
+
+### Trocar o cartão
+PUT {{base}}/subscriptions/{{account}}/card
+content-type: application/json
+
+{
+  "card": {
+    "holderName": "FULANO DE TAL",
+    "number": "4444444444444444",
+    "expiryMonth": "11",
+    "expiryYear": "2031",
+    "ccv": "321"
+  }
+}
+
+### Cartão RECUSADO → 402 CARD_DECLINED com a mensagem do Asaas
+PUT {{base}}/subscriptions/{{account}}/card
+content-type: application/json
+
+{
+  "card": {
+    "holderName": "FULANO DE TAL",
+    "number": "5184019740373151",
+    "expiryMonth": "11",
+    "expiryYear": "2031",
+    "ccv": "321"
+  }
+}
+
+### Cancelar (acesso até o fim do período pago)
+DELETE {{base}}/subscriptions/{{account}}
+
+### 3. Cobrança avulsa por PIX → devolve QR (base64) + copia-e-cola
+POST {{base}}/payments/{{account}}
+content-type: application/json
+
+{ "method": "PIX", "amountCents": 4990, "description": "Pacote de 100 créditos", "dueInDays": 1 }
+
+### Cobrança avulsa por boleto → bankSlipUrl + linha digitável
+POST {{base}}/payments/{{account}}
+content-type: application/json
+
+{ "method": "BOLETO", "amountCents": 15000, "description": "Implantação", "dueInDays": 3 }
+
+### Cobrança avulsa no cartão SALVO da assinatura (aprovada na hora)
+POST {{base}}/payments/{{account}}
+content-type: application/json
+
+{ "method": "CREDIT_CARD", "amountCents": 2990, "description": "Add-on" }
+
+### Cobrança avulsa: o cliente escolhe a forma na página do Asaas (invoiceUrl)
+POST {{base}}/payments/{{account}}
+content-type: application/json
+
+{ "method": "UNDEFINED", "amountCents": 9900, "description": "Serviço extra", "dueInDays": 5 }
+
+### Faturas da conta
+GET {{base}}/invoices/{{account}}
+
+### QR do PIX de uma fatura em aberto (troque o id)
+GET {{base}}/invoices/{{account}}/00000000-0000-4000-8000-000000000001/pix
+
+### "Já paguei, verificar" (relê no Asaas — conserto de webhook perdido)
+POST {{base}}/payments/{{account}}/verify
+
+### 4. Fatura de uso (o seu sistema fecha o mês; o job cobra em até 5 min)
+POST {{base}}/invoices/{{account}}/usage
+content-type: application/json
+
+{ "amountCents": 12345, "description": "Consumo de setembro/2026" }
+
+### 5. Simular webhook (o mesmo arquivo 2× → duplicate: true)
+POST {{base}}/webhooks/asaas
+content-type: application/json
+asaas-access-token: {{webhookToken}}
+
+< ./fixtures/webhooks/payment-confirmed-subscription.json
+
+### Webhook com token errado → 401
+POST {{base}}/webhooks/asaas
+content-type: application/json
+asaas-access-token: errado
+
+{ "event": "PAYMENT_CONFIRMED" }
+
+### Eventos recebidos (só os que falharam)
+GET {{base}}/webhook-events?onlyFailed=true
+
+### Reprocessar um evento (troque o id)
+POST {{base}}/webhook-events/00000000-0000-4000-8000-000000000000/reprocess
